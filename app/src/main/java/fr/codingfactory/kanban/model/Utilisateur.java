@@ -1,5 +1,7 @@
 package fr.codingfactory.kanban.model;
 
+import fr.codingfactory.kanban.repository.Identifiable;
+
 public record Utilisateur (Long id, String nom, String email) implements Identifiable<Long> {
     @Override
     public Long getId() {
