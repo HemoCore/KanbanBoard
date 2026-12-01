@@ -2,9 +2,12 @@ package fr.codingfactory.kanban;
 
 
 import fr.codingfactory.kanban.model.Priorite;
+import fr.codingfactory.kanban.model.Projet;
 import fr.codingfactory.kanban.model.Statut;
 import fr.codingfactory.kanban.model.Tache;
 import fr.codingfactory.kanban.model.Utilisateur;
+import fr.codingfactory.kanban.repository.InMemoryRepository;
+import fr.codingfactory.kanban.repository.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +18,11 @@ public class App {
 
 
     public static void main(String[] args) {
+        // Repositories
+        Repository<Utilisateur, Long> repoUtilisateurs = new InMemoryRepository<>();
+        Repository<Tache, Long> repoTaches = new InMemoryRepository<>();
+        Repository<Projet, Long> repoProjets = new InMemoryRepository<>();
+
         // Création des utilisateurs
         Utilisateur alice = new Utilisateur(1L, "Alice", "alice@test.fr");
 
