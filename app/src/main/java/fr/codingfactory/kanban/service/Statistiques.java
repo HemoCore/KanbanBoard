@@ -69,8 +69,13 @@ public class Statistiques {
                 .map(e -> e.getKey().nom() + " : " + e.getValue())
                 .collect(Collectors.joining("\n"));
 
+    }
 
-
+    public Map<Boolean, List<Tache>> partitionRetard() {
+        return taches.stream()
+                .collect(Collectors.partitioningBy(
+                        Tache::estEnRetard
+                ));
     }
 
 }
