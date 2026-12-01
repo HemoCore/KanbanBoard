@@ -9,7 +9,6 @@ import fr.codingfactory.kanban.model.Utilisateur;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 public class App {
@@ -24,12 +23,12 @@ public class App {
         Utilisateur chloe = new Utilisateur(3L, "Chloé", "chloe@test.fr");
 
         List<Tache> taches = new ArrayList<>(List.of(
-                new Tache(1L, "Doc", Priorite.BASSE, Statut.A_FAIRE, alice , Set.of("doc")),
-                new Tache(2L, "Connexion", Priorite.CRITIQUE, Statut.EN_COURS, bob, Set.of("front", "urgent")),
-                new Tache(3L, "Maquette", Priorite.HAUTE,Statut.TERMINEE,alice, Set.of("front" )),
-                new Tache(4L, "Paiement", Priorite.CRITIQUE, Statut.EN_COURS, alice, Set.of("back", "urgent")),
-                new Tache(5L, "Tests", Priorite.MOYENNE, Statut.A_FAIRE, chloe, Set.of("back")),
-                new Tache(6L, "Déploiement", Priorite.HAUTE, Statut.A_FAIRE, null, Set.of("devops"))));
+                tache(1L, "Doc", Priorite.BASSE, Statut.A_FAIRE, alice, "doc"),
+                tache(2L, "Connexion", Priorite.CRITIQUE, Statut.EN_COURS, bob, "front", "urgent"),
+                tache(3L, "Maquette", Priorite.HAUTE, Statut.TERMINEE, alice, "front"),
+                tache(4L, "Paiement", Priorite.CRITIQUE, Statut.EN_COURS, alice, "back", "urgent"),
+                tache(5L, "Tests", Priorite.MOYENNE, Statut.A_FAIRE, chloe, "back"),
+                tache(6L, "Déploiement", Priorite.HAUTE, Statut.A_FAIRE, null, "devops")));
 
 
         // Question 1
@@ -59,6 +58,15 @@ public class App {
 
     }
 
+    private static Tache tache(Long id, String titre, Priorite priorite, Statut statut,
+                               Utilisateur assigne, String... etiquettes) {
+        Tache t = new Tache(id, titre, priorite);
+        t.changerStatut(statut);
+        t.assigner(assigne);
+        for (String e : etiquettes) {
+            t.ajouterEtiquette(e);
+        }
+        return t;
+    }
+
 }
-
-
