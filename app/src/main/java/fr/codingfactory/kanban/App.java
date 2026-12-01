@@ -15,6 +15,7 @@ import fr.codingfactory.kanban.repository.Repository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
 public class App {
@@ -22,28 +23,38 @@ public class App {
 
     public static void main(String[] args) {
         // Repositories
-        Repository<Utilisateur, Long> repoUtilisateurs = new InMemoryRepository<>();
-        Repository<Tache, Long> repoTaches = new InMemoryRepository<>();
-        Repository<Projet, Long> repoProjets = new InMemoryRepository<>();
+        Repository<Utilisateur, Long> repoUtilisateurs = new InMemoryRepository<>(new AtomicLong()::incrementAndGet);
+        Repository<Tache, Long> repoTaches = new InMemoryRepository<>(new AtomicLong()::incrementAndGet);
+        Repository<Projet, Long> repoProjets = new InMemoryRepository<>(new AtomicLong()::incrementAndGet);
 
         // Création des utilisateurs
-        Utilisateur alice = new Utilisateur(1L, "Alice", "alice@test.fr");
+        Utilisateur alice = new Utilisateur(repoUtilisateurs.prochainId(), "Alice", "alice@test.fr");
 
-        Utilisateur bob = new Utilisateur(2L, "Bob", "bob@test.fr");
+        Utilisateur bob = new Utilisateur(repoUtilisateurs.prochainId(), "Bob", "bob@test.fr");
 
-        Utilisateur chloe = new Utilisateur(3L, "Chloé", "chloe@test.fr");
+        Utilisateur chloe = new Utilisateur(repoUtilisateurs.prochainId(), "Chloé", "chloe@test.fr");
 
         List<Tache> taches = new ArrayList<>(List.of(
-                tache(1L, "Doc", Priorite.BASSE, Statut.A_FAIRE, alice, "doc"),
-                tache(2L, "Connexion", Priorite.CRITIQUE, Statut.EN_COURS, bob, "front", "urgent"),
-                tache(3L, "Maquette", Priorite.HAUTE, Statut.TERMINEE, alice, "front"),
-                tache(4L, "Paiement", Priorite.CRITIQUE, Statut.EN_COURS, alice, "back", "urgent"),
-                tache(5L, "Tests", Priorite.MOYENNE, Statut.A_FAIRE, chloe, "back"),
-                tache(6L, "Déploiement", Priorite.HAUTE, Statut.A_FAIRE, null, "devops")));
+                tache(repoTaches.prochainId(), "Doc", Priorite.BASSE, Statut.A_FAIRE, alice, "doc"),
+                tache(repoTaches.prochainId(), "Connexion", Priorite.CRITIQUE, Statut.EN_COURS, bob, "front", "urgent"),
+                tache(repoTaches.prochainId(), "Maquette", Priorite.HAUTE, Statut.TERMINEE, alice, "front"),
+                tache(repoTaches.prochainId(), "Paiement", Priorite.CRITIQUE, Statut.EN_COURS, alice, "back", "urgent"),
+                tache(repoTaches.prochainId(), "Tests", Priorite.MOYENNE, Statut.A_FAIRE, chloe, "back"),
+                tache(repoTaches.prochainId(), "Déploiement", Priorite.HAUTE, Statut.A_FAIRE, null, "devops")));
 
-        List.of(alice, bob, chloe).forEach(repoUtilisateurs::save);
+        // Enregistrement dans les repositories
+        repoUtilisateurs.save(alice);
+        repoUtilisateurs.save(bob);
+        repoUtilisateurs.save(chloe);
         taches.forEach(repoTaches::save);
 
+        Projet projet = new Projet(repoProjets.prochainId(), "KanbanBoard");
+        taches.forEach(projet::ajouterTache);
+        repoProjets.save(projet);
+
+        System.out.println("Utilisateurs : " + repoUtilisateurs.count()
+                + " | Taches : " + repoTaches.count()
+                + " | Projets : " + repoProjets.count());
 
         // Question 1
         List<String> titresUrgents = taches.stream().filter(t -> t.getEtiquettes().contains("urgent")).map(Tache::getTitre).sorted().toList();

@@ -5,10 +5,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 public class InMemoryRepository<T extends Identifiable<ID>, ID> implements Repository<T, ID> {
 
     private final Map<ID, T> data = new LinkedHashMap<>();
+    private final Supplier<ID> generateurId;
+
+    public InMemoryRepository(Supplier<ID> generateurId) {
+        this.generateurId = generateurId;
+    }
+
+    @Override 
+    public ID prochainId() {
+        if(generateurId == null) throw new IllegalStateException("Ce repository n'a pas de générateur d'identifiants");
+        return generateurId.get();
+    }
 
     @Override
     public T save(T entite) {

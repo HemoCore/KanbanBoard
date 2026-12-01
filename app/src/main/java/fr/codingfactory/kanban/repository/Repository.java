@@ -11,4 +11,5 @@ public interface Repository<T extends Identifiable<ID>, ID> {
     List<T> findAll(Predicate<? super T> filtre);
     boolean deleteById(ID id);
     long count();
+    ID prochainId();
 }
