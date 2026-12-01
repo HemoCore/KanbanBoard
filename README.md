@@ -19,3 +19,47 @@ Sous Windows (PowerShell) :
 | `.\gradlew clean build` | Supprime les fichiers compilés et recompile tout |
 
 Sous Linux / macOS, remplacer `.\gradlew` par `./gradlew`.
+## Questions du TP1
+
+### Q1. Pourquoi un record pour Utilisateur mais pas pour Tache ?
+
+Un record est adapté à Utilisateur car ses informations (id, nom et email) n'ont pas besoin d'être modifiées après sa création.
+
+Le record permet également de générer automatiquement le constructeur, les accesseurs, equals(), hashCode() et toString().
+
+En revanche, Tache est une classe mutable, car son statut, sa priorité, son utilisateur assigné et ses étiquettes peuvent évoluer. Une classe classique est donc plus adaptée.
+
+### Q2. Que se passerait-il dans un HashSet de Tache si equals() utilisait aussi le statut, et qu'on changeait le statut d'une tâche après l'avoir ajoutée ?
+Si equals() et hashCode() utilisaient le statut, un changement de statut pourrait modifier le hashCode() de la tâche.
+
+Le HashSet chercherait alors la tâche dans un autre seau (bucket), alors qu'elle serait toujours rangée dans son seau initial. Les méthodes contains() et remove() pourraient donc ne plus retrouver la tâche.
+
+C'est pourquoi on utilise uniquement l'identifiant (id) dans equals() et hashCode(), car il est immuable. Ainsi, même si le statut change, le hashCode() reste identique et le HashSet peut toujours retrouver la tâche.
+
+### Q3. Pourquoi getTaches() ne renvoie-t-il pas directement la liste interne ?
+
+Pour respecter le principe d'encapsulation.
+
+Si getTaches() renvoyait directement la liste interne, une personne pourrait ajouter ou supprimer des tâches sans passer par les méthodes ajouterTache() et retirerTache().
+
+Cela permettrait notamment de contourner la vérification des doublons.
+
+Une liste non modifiable ou une copie permet de protéger la liste interne du projet.
+
+### Q4. Pourquoi la borne T extends Identifiable<ID> est-elle nécessaire dans InMemoryRepository ?
+
+La borne T extends Identifiable<ID> garantit que chaque entité possède la méthode getId(). Sans cette borne, le compilateur ne pourrait pas autoriser l'appel à entite.getId() dans le repository.
+
+### Q5. Pourquoi Predicate<? super T> plutôt que Predicate<T> ? Donnez un exemple d'appel qui ne compilerait pas sans le joker.
+
+Predicate<? super T> permet d'accepter un prédicat de type T ou d'un de ses supertypes, contrairement à Predicate<T> qui accepte uniquement un prédicat de type T. Cela rend la méthode plus flexible
+
+**Exemple :**
+
+```java
+Predicate<Object> nonNull = o -> o != null;
+
+repoTaches.findAll(nonNull);
+```
+
+Cet appel compile avec Predicate<? super T>, mais pas avec Predicate<T>.

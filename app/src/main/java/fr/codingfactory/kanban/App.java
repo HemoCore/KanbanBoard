@@ -58,7 +58,7 @@ public class App {
         for (Statut statut : Statut.values()) {
             List<Tache> colonne = repoTaches.findAll(t -> t.getStatut() == statut).stream().sorted().toList();
             System.out.println();
-            System.out.println("=== " + statut + " (" + colonne.size() + ") ===");
+            System.out.println("=== " + statut.getLibelle() + " (" + colonne.size() + ") ===");
             colonne.forEach(t -> System.out.println(ligne(t)));
         }
 

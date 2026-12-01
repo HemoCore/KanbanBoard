@@ -60,10 +60,14 @@ public class Statistiques {
     public String resumeParUtilisateur(){
         return taches.stream().filter(t -> t.getAssigne() != null)
                 .collect(Collectors.groupingBy(
-                        t->t.getAssigne().nom(),Collectors.mapping(
+                        Tache::getAssigne,
+                        Collectors.mapping(
                                 Tache::getTitre,
                                 Collectors.joining(", "))
-                        )). entrySet().stream().map(e -> e.getKey() + " : " + e.getValue()).collect(Collectors.joining("\n"));
+                        )).
+                entrySet().stream()
+                .map(e -> e.getKey().nom() + " : " + e.getValue())
+                .collect(Collectors.joining("\n"));
 
 
 
