@@ -19,21 +19,21 @@ public class Statistiques {
         return taches.stream().collect(Collectors.groupingBy(Tache::getStatut, Collectors.counting()));
     }
 
-    List<Tache> enRetard(){
+    public List<Tache> enRetard(){
         return taches.stream().filter(Tache::estEnRetard).sorted(Comparator.comparing(Tache::getEcheance)).toList();
     }
 
-    Map<Utilisateur, Long> chargeParUtilisateur(){
+    public Map<Utilisateur, Long> chargeParUtilisateur(){
 
         return taches.stream().filter(t -> t.getAssigne() != null)
                 .filter(t -> t.getStatut() != Statut.TERMINEE).collect(Collectors.groupingBy(Tache::getAssigne, Collectors.counting()));
     }
 
-    List<Tache> plusPrioritaires(int n){
+    public List<Tache> plusPrioritaires(int n){
         return taches.stream().filter(t -> t.getStatut() != Statut.TERMINEE).sorted().limit(n).toList();
     }
 
-    double tauxAvancement(){
+    public double tauxAvancement(){
         if (taches.isEmpty()) {
             return 0.0;
         }
@@ -46,18 +46,18 @@ public class Statistiques {
 
     }
 
-    Set<String> toutesLesEtiquettes(){
+    public Set<String> toutesLesEtiquettes(){
        return taches.stream()
                 .flatMap(t -> t.getEtiquettes().stream())
                 .collect(Collectors.toCollection(TreeSet::new));
 
     }
 
-    Optional<Tache> prochaineEcheance(){
+    public Optional<Tache> prochaineEcheance(){
         return taches.stream().filter(t -> t.getStatut() != Statut.TERMINEE).filter(t -> t.getEcheance() != null).min(Comparator.comparing(Tache::getEcheance));
     }
 
-    String resumeParUtilisateur(){
+    public String resumeParUtilisateur(){
         return taches.stream().filter(t -> t.getAssigne() != null)
                 .collect(Collectors.groupingBy(
                         t->t.getAssigne().nom(),Collectors.mapping(

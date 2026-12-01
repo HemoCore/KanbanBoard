@@ -18,14 +18,14 @@ public class InMemoryRepository<T extends Identifiable<ID>, ID> implements Repos
 
     @Override 
     public ID prochainId() {
-        if(generateurId == null) throw new IllegalStateException("Ce repository n'a pas de générateur d'identifiants");
+        if(generateurId == null) throw new IllegalStateException("Ce repository n'a pas de generateur d'identifiants");
         return generateurId.get();
     }
 
     @Override
     public T save(T entite) {
         if (entite == null || entite.getId() == null) {
-            throw new IllegalArgumentException("Impossible d'enregistrer une entité null ou sans identifiant");
+            throw new IllegalArgumentException("Impossible d'enregistrer une entite null ou sans identifiant");
         }
         this.data.put(entite.getId(), entite);
         return entite;

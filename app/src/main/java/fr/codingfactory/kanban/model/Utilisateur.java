@@ -11,7 +11,7 @@ public record Utilisateur (Long id, String nom, String email) implements Identif
     // Constructeur compact
     public Utilisateur {
         if (nom == null || nom.isBlank()) {
-            throw new IllegalArgumentException("Le nom ne peut pas être vide");
+            throw new IllegalArgumentException("Le nom ne peut pas etre vide");
         }
 
         if (email == null || !email.contains("@")) {

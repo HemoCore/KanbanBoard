@@ -28,12 +28,12 @@ public class Tache implements Identifiable<Long>, Comparable<Tache> {
 
     public Tache(Long id, String titre, String description, Priorite priorite, LocalDate echeance) {
         if (titre == null || titre.isBlank()) {
-            throw new IllegalArgumentException("Le titre d'une tâche est obligatoire");
+            throw new IllegalArgumentException("Le titre d'une tache est obligatoire");
         }
         this.id = id;
         this.titre = titre;
         this.description = description;
-        this.priorite = Objects.requireNonNull(priorite, "La priorité est obligatoire");
+        this.priorite = Objects.requireNonNull(priorite, "La priorite est obligatoire");
         this.echeance = echeance;
         this.statut = Statut.A_FAIRE;
     }
@@ -61,7 +61,7 @@ public class Tache implements Identifiable<Long>, Comparable<Tache> {
 
     public void ajouterEtiquette(String etiquette) {
         if (etiquette == null || etiquette.isBlank()) {
-            throw new IllegalArgumentException("Une étiquette ne peut pas être vide");
+            throw new IllegalArgumentException("Une etiquette ne peut pas etre vide");
         }
         etiquettes.add(etiquette);
     }
@@ -95,7 +95,7 @@ public class Tache implements Identifiable<Long>, Comparable<Tache> {
     }
 
     public void setPriorite(Priorite priorite) {
-        this.priorite = Objects.requireNonNull(priorite, "La priorité est obligatoire");
+        this.priorite = Objects.requireNonNull(priorite, "La priorite est obligatoire");
     }
 
     public LocalDate getEcheance() {
