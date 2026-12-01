@@ -1,25 +1,20 @@
 package fr.codingfactory.kanban.model;
-public class Utilisateur {
 
-    private final Long id;
-    private String nom;
-    private String email;
-
-    public Utilisateur(Long id, String nom, String email) {
-        this.id = id;
-        this.nom = nom;
-        this.email = email;
-    }
-
+public record Utilisateur (Long id, String nom, String email) implements Identifiable<Long> {
+    @Override
     public Long getId() {
         return id;
     }
 
-    public String getNom() {
-        return nom;
+    // Constructeur compact
+    public Utilisateur {
+        if (nom == null || nom.isBlank()) {
+            throw new IllegalArgumentException("Le nom ne peut pas être vide");
+        }
+
+        if (email == null || !email.contains("@")) {
+            throw new IllegalArgumentException("Email invalide");
+        }
     }
 
-    public String getEmail() {
-        return email;
-    }
 }
