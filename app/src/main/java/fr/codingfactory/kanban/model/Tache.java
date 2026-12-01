@@ -1,5 +1,6 @@
 package fr.codingfactory.kanban.model;
 
+import fr.codingfactory.kanban.exception.TransitionInvalideException;
 import fr.codingfactory.kanban.repository.Identifiable;
 
 import java.time.LocalDate;
@@ -47,7 +48,15 @@ public class Tache implements Identifiable<Long>, Comparable<Tache> {
     }
 
     public void changerStatut(Statut nouveauStatut) {
-        this.statut = Objects.requireNonNull(nouveauStatut, "Le statut est obligatoire");
+        Objects.requireNonNull(nouveauStatut, "Le statut est obligatoire");
+
+        if (statut == Statut.TERMINEE && nouveauStatut == Statut.A_FAIRE) {
+            throw new TransitionInvalideException(statut, nouveauStatut);
+        }
+        if (statut == Statut.A_FAIRE && nouveauStatut == Statut.TERMINEE) {
+            throw new TransitionInvalideException(statut, nouveauStatut);
+        }
+        this.statut = nouveauStatut;
     }
 
     public void ajouterEtiquette(String etiquette) {
