@@ -23,7 +23,7 @@ public class UtilisateurService {
     }
 
     public Utilisateur creer(String nom, String email) {
-        boolean pris = !utilisateurs.existsByEmailIgnoreCase(email);
+        boolean pris = utilisateurs.existsByEmailIgnoreCase(email);
         if (pris) {
             throw new EmailDejaUtiliseException(email);
         }
