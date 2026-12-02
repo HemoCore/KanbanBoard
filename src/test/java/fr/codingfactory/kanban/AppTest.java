@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 class AppTest {
     @Test
     void appHasAGreeting() {
-        App classUnderTest = new App();
+        DemoTP1 classUnderTest = new DemoTP1();
+        assertNotNull(classUnderTest);
     }
 }

@@ -76,7 +76,7 @@ public class DemoTP1 {
         System.out.println("3 plus urgentes  : " + titres(stats.plusPrioritaires(3)));
         System.out.println("Etiquettes       : " + stats.toutesLesEtiquettes());
         System.out.println("Prochaine echeance : " + stats.prochaineEcheance()
-                .map(App::ligne)
+                .map(DemoTP1::ligne)
                 .orElse("aucune"));
         System.out.println("Resume par utilisateur :");
         System.out.println(stats.resumeParUtilisateur());
