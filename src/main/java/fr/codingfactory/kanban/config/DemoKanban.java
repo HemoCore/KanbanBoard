@@ -75,6 +75,18 @@ public class DemoKanban implements CommandLineRunner {
 
         tacheService.rechercher(null, null, null, null, "ux")
                 .forEach(System.out::println);
+
+        System.out.println("\n--- Recherche sans critères ---");
+        tacheService.rechercher(null, null, null, null, null)
+                .forEach(System.out::println);
+
+        System.out.println("\n--- Recherche : mot « BASE » ---");
+        tacheService.rechercher(null, null, null, "BASE", null)
+                .forEach(System.out::println);
+
+        System.out.println("\n--- Recherche : étiquette « UX » ---");
+        tacheService.rechercher(null, null, null, null, "UX")
+                .forEach(System.out::println);
     }
 
     private void creerDonneesDeDemo() {
