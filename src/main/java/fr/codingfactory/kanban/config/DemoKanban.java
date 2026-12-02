@@ -57,6 +57,14 @@ public class DemoKanban implements CommandLineRunner {
         System.out.println("Avancement      : " + Math.round(stats.tauxAvancement()) + " %");
         System.out.println(stats.resumeParUtilisateur());
         System.out.println();
+
+        Utilisateur alice = utilisateurService.trouverParEmail("alice@kanban.fr");
+
+        System.out.println("\n--- Tâches d'Alice (utilisateur "
+                + alice.getId() + ") ---");
+
+        tacheService.assigneesA(alice.getId())
+                .forEach(System.out::println);
     }
 
     private void creerDonneesDeDemo() {

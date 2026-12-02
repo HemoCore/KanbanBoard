@@ -71,4 +71,14 @@ public class TacheService {
     public Statistiques statistiques() {
         return new Statistiques(taches.findAll());
     }
+
+    public List<Tache> assigneesA(Long utilisateurId){
+        utilisateurs.trouver(utilisateurId);
+
+        return taches.findByAssigneId(utilisateurId)
+                .stream()
+                .sorted()
+                .toList();
+
+    }
 }
