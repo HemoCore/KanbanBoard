@@ -1,6 +1,9 @@
 # Maven
 target/
 
+# Base H2 locale (chacun garde la sienne)
+data/
+
 # IDE
 .idea/
 *.iml
