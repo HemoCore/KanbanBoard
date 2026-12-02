@@ -8,17 +8,16 @@
 
 ## Commandes
 
-Sous Windows (PowerShell) :
+Prérequis : JDK 17+ et Maven.
 
 | Commande | Effet |
 |---|---|
-| `.\gradlew compileJava` | Compile le code |
-| `.\gradlew build` | Compile et lance les tests |
-| `.\gradlew test` | Lance uniquement les tests |
-| `.\gradlew run` | Exécute `App.main` |
-| `.\gradlew clean build` | Supprime les fichiers compilés et recompile tout |
+| `mvn compile` | Compile le code |
+| `mvn test` | Lance les tests |
+| `mvn package` | Compile, teste et crée le jar |
+| `mvn compile exec:java` | Exécute `App.main` |
+| `mvn clean package` | Supprime `target/` et recompile tout |
 
-Sous Linux / macOS, remplacer `.\gradlew` par `./gradlew`.
 ## Questions du TP1
 
 ### Q1. Pourquoi un record pour Utilisateur mais pas pour Tache ?
