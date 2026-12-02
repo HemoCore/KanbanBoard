@@ -20,7 +20,6 @@ import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** Statistiques sur un ensemble de tâches. Contrainte du TP : aucune boucle, que des streams. */
 public class Statistiques {
 
     private final List<Tache> taches;
@@ -112,7 +111,7 @@ public class Statistiques {
         Map<String, String> titresParNom = taches.stream()
                 .filter(t -> t.getAssigne() != null)
                 .collect(Collectors.groupingBy(
-                        t -> t.getAssigne().nom(),
+                        t -> t.getAssigne().getNom(),
                         TreeMap::new,
                         Collectors.mapping(Tache::getTitre, Collectors.joining(", "))));
         return titresParNom.entrySet().stream()

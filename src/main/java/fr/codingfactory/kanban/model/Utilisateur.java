@@ -1,30 +1,51 @@
 package fr.codingfactory.kanban.model;
 
-import fr.codingfactory.kanban.repository.Identifiable;
+import jakarta.persistence.Id;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 
-/**
- * Un utilisateur ne change pas après sa création : un record suffit.
- * Le record génère le constructeur, les accesseurs id(), nom(), email(),
- * ainsi que equals, hashCode et toString.
- */
-public record Utilisateur(Long id, String nom, String email) implements Identifiable<Long> {
+@Entity 
+public class Utilisateur {
 
-    /** Constructeur compact : il valide les paramètres avant l'affectation automatique. */
-    public Utilisateur {
-        if (id == null) {
-            throw new IllegalArgumentException("L'identifiant est obligatoire");
-        }
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String nom;
+
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    protected Utilisateur() {}
+
+    public Utilisateur(String nom, String email) {
         if (nom == null || nom.isBlank()) {
             throw new IllegalArgumentException("Le nom est obligatoire");
         }
         if (email == null || !email.contains("@")) {
             throw new IllegalArgumentException("Email invalide : " + email);
         }
+
+        this.nom = nom;
+        this.email = email;
     }
 
-    /** Le record fournit id() ; l'interface Identifiable exige getId(). */
-    @Override
-    public Long getId() {
-        return id;
+    public Long getId() { return id; }
+    public String getNom() { return nom; }
+    public String getEmail() { return email; }
+
+    @Override 
+    public boolean equals(Object o) {
+        if(this == o) return true;
+        if(!(o instanceof Utilisateur autre)) return false;
+        return id != null && id.equals(autre.id);
+    }
+
+    @Override 
+    public int hashCode() {
+        return getClass().hashCode();
     }
 }
