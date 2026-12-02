@@ -18,8 +18,6 @@
 
     <properties>
         <java.version>17</java.version>
-        <!-- App.java a aussi un main : on indique celui que Spring Boot doit lancer -->
-        <start-class>fr.codingfactory.kanban.KanbanApplication</start-class>
     </properties>
 
     <dependencies>

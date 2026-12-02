@@ -3,56 +3,51 @@ package fr.codingfactory.kanban.repository;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 
+/**
+ * Implémentation en mémoire. Une LinkedHashMap conserve l'ordre d'insertion,
+ * ce qui rend les affichages prévisibles.
+ */
 public class InMemoryRepository<T extends Identifiable<ID>, ID> implements Repository<T, ID> {
 
-    private final Map<ID, T> data = new LinkedHashMap<>();
-    private final Supplier<ID> generateurId;
-
-    public InMemoryRepository(Supplier<ID> generateurId) {
-        this.generateurId = generateurId;
-    }
-
-    @Override 
-    public ID prochainId() {
-        if(generateurId == null) throw new IllegalStateException("Ce repository n'a pas de generateur d'identifiants");
-        return generateurId.get();
-    }
+    private final Map<ID, T> donnees = new LinkedHashMap<>();
 
     @Override
     public T save(T entite) {
-        if (entite == null || entite.getId() == null) {
-            throw new IllegalArgumentException("Impossible d'enregistrer une entite null ou sans identifiant");
+        Objects.requireNonNull(entite, "Entité nulle");
+        ID id = entite.getId();               // possible grâce à la borne Identifiable<ID>
+        if (id == null) {
+            throw new IllegalArgumentException("Entité sans identifiant");
         }
-        this.data.put(entite.getId(), entite);
+        donnees.put(id, entite);
         return entite;
     }
 
     @Override
     public Optional<T> findById(ID id) {
-        return Optional.ofNullable(data.get(id));
+        return Optional.ofNullable(donnees.get(id));
     }
 
     @Override
     public List<T> findAll() {
-        return List.copyOf(data.values());
+        return List.copyOf(donnees.values());  // copie non modifiable
     }
 
     @Override
     public List<T> findAll(Predicate<? super T> filtre) {
-        return data.values().stream().filter(filtre).toList();
+        return donnees.values().stream().filter(filtre).toList();  // toList() : non modifiable
     }
 
     @Override
     public boolean deleteById(ID id) {
-        return data.remove(id) != null;
+        return donnees.remove(id) != null;
     }
 
     @Override
     public long count() {
-        return data.size();
+        return donnees.size();
     }
 }
