@@ -62,6 +62,10 @@ public class Tache implements Comparable<Tache> {
     protected Tache() {
     }
 
+    public Tache(String titre, Priorite priorite) {
+        this(titre, "", priorite, null);
+    }
+
     public Tache(String titre, String description,
             Priorite priorite, LocalDate echeance) {
         if (titre == null || titre.isBlank()) {
@@ -153,7 +157,7 @@ public class Tache implements Comparable<Tache> {
 
     @Override
     public int hashCode() {
-        return getClass().hashCode();
+        return Tache.class.hashCode();
     }
 
     @Override

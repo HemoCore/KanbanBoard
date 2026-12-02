@@ -6,6 +6,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 
+import java.util.Locale;
+
 @Entity 
 public class Utilisateur {
 
@@ -30,7 +32,7 @@ public class Utilisateur {
         }
 
         this.nom = nom;
-        this.email = email;
+        this.email = email.toLowerCase(Locale.ROOT);
     }
 
     public Long getId() { return id; }
@@ -46,6 +48,15 @@ public class Utilisateur {
 
     @Override 
     public int hashCode() {
-        return getClass().hashCode();
+        return Utilisateur.class.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return "Utilisateur{" +
+                "id=" + id +
+                ", nom='" + nom + '\'' +
+                ", email='" + email + '\'' +
+                '}';
     }
 }

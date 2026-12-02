@@ -28,8 +28,7 @@ public class UtilisateurService {
             throw new EmailDejaUtiliseException(email);
         }
         Utilisateur u = new Utilisateur(nom, email);
-        utilisateurs.save(u);
-        return u;
+        return utilisateurs.save(u);
     }
 
     public Utilisateur trouver(Long id) {

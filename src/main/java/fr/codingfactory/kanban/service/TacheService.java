@@ -41,8 +41,7 @@ public class TacheService {
         for (String e : etiquettes) {
             t.ajouterEtiquette(e);
         }
-        taches.save(t);
-        return t;
+        return taches.save(t);
     }
 
     public Tache changerStatut(Long id, Statut nouveau) {
