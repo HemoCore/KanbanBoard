@@ -65,6 +65,16 @@ public class DemoKanban implements CommandLineRunner {
 
         tacheService.assigneesA(alice.getId())
                 .forEach(System.out::println);
+
+        System.out.println("\n--- Recherche : priorité CRITIQUE et mot « base » ---");
+
+        tacheService.rechercher(null, Priorite.CRITIQUE, null, "base", null)
+                .forEach(System.out::println);
+
+        System.out.println("\n--- Recherche : étiquette « ux » ---");
+
+        tacheService.rechercher(null, null, null, null, "ux")
+                .forEach(System.out::println);
     }
 
     private void creerDonneesDeDemo() {
