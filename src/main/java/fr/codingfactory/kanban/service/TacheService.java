@@ -9,11 +9,15 @@ import fr.codingfactory.kanban.model.Utilisateur;
 import fr.codingfactory.kanban.repository.TacheRepository;
 
 import org.springframework.beans.factory.annotation.Value;
+import fr.codingfactory.kanban.service.tri.StrategieTri;
+import fr.codingfactory.kanban.service.tri.TriParPriorite;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @Service
 public class TacheService {
@@ -33,8 +37,19 @@ public class TacheService {
         return limiteEnCours;
     }
 
+    // Tri naturel, exécuté en base (même ordre que Tache.compareTo)
     public List<Tache> lister() {
-        return taches.findAll().stream().sorted().toList();
+        return lister(new TriParPriorite());
+    }
+
+    // Tri avec Strategy
+    public List<Tache> lister(StrategieTri strategie) {
+        return taches.findAll(strategie.obtenirTri());
+    }
+
+    // Pagination avec tri facultatif
+    public Page<Tache> lister(Pageable pagination) {
+        return taches.findAll(pagination);
     }
 
     public List<Tache> parStatut(Statut statut) {

@@ -1,7 +1,9 @@
 package fr.codingfactory.kanban.repository;
 
+import java.time.LocalDate;
 import java.util.List;
 
+import fr.codingfactory.kanban.model.ChargeUtilisateur;
 import fr.codingfactory.kanban.model.Priorite;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -34,4 +36,31 @@ public interface TacheRepository extends JpaRepository<Tache, Long> {
             @Param("assigneId") Long assigneId,
             @Param("mot") String mot,
             @Param("etiquette") String etiquette);
+
+
+    @Query("""
+        select new fr.codingfactory.kanban.model.ChargeUtilisateur(
+            a.id, a.nom, count(t)
+        )
+        from Tache t
+        join t.assigne a
+        where t.statut <> :statut
+        group by a.id, a.nom
+        order by a.nom
+        """)
+    List<ChargeUtilisateur> chargeParUtilisateur(
+            @Param("statut") Statut statut);
+
+    @Query("""
+        select t from Tache t
+        where t.echeance < :date
+          and t.statut <> :statut
+        order by t.echeance asc
+        """)
+    List<Tache> enRetard(
+            @Param("date") LocalDate date,
+            @Param("statut") Statut statut);
+
+
 }
+
