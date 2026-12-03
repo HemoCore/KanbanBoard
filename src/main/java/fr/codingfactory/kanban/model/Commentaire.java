@@ -37,7 +37,7 @@ public class Commentaire {
     protected Commentaire() {
     }
 
-    public Commentaire(Tache tache, Utilisateur auteur, String texte) {
+    public Commentaire(Tache tache, Utilisateur auteur, String texte, LocalDateTime date) {
         if (tache == null) {
             throw new IllegalArgumentException("La tâche est obligatoire");
         }
@@ -47,10 +47,13 @@ public class Commentaire {
         if (texte == null || texte.isBlank()) {
             throw new IllegalArgumentException("Le texte du commentaire est obligatoire");
         }
+        if (date == null) {
+            throw new IllegalArgumentException("La date est obligatoire");
+        }
         this.tache = tache;
         this.auteur = auteur;
         this.texte = texte.trim();
-        this.date = LocalDateTime.now();
+        this.date = date;
     }
 
     public Long getId() { return id; }
