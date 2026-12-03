@@ -102,9 +102,12 @@ TACHE
         │
         │ 1:N
         ▼
-TACHE_ETIQUETTES
-├── TACHE_ID (FK → TACHE.ID)
-└── ETIQUETTE
+TACHE_ETIQUETTES                COMMENTAIRE
+├── TACHE_ID (FK → TACHE.ID)    ├── ID (PK)
+└── ETIQUETTE                   ├── DATE
+                                ├── TEXTE
+                                ├── TACHE_ID  (FK → TACHE.ID)       ← TACHE 1:N COMMENTAIRE
+                                └── AUTEUR_ID (FK → UTILISATEUR.ID) ← UTILISATEUR 1:N COMMENTAIRE
 ```
 
 ### Relation Projet ↔ Tache (US-5)
@@ -113,3 +116,9 @@ TACHE_ETIQUETTES
 - `Projet.taches` est annoté `@OneToMany(mappedBy = "projet", cascade = CascadeType.REMOVE, orphanRemoval = true)` : c'est le **côté inverse**. Grâce à la cascade, **supprimer un projet supprime ses tâches**.
 - `Projet.ajouterTache(tache)` met à jour les deux côtés de la relation en une seule fois, pour qu'ils restent cohérents en mémoire.
 - Les tâches d'un projet sont listées par la requête dérivée `TacheRepository.findByProjetId`.
+
+### Commentaires (US-6)
+
+- `Commentaire` a deux `@ManyToOne` obligatoires : `tache` (colonne `tache_id`) et `auteur` (colonne `auteur_id`, un `Utilisateur`). La date est fixée à la création.
+- `Tache.commentaires` est le côté inverse : `@OneToMany(mappedBy = "tache", cascade = CascadeType.REMOVE, orphanRemoval = true)`. **Supprimer une tâche supprime ses commentaires** (et donc supprimer un projet supprime aussi les commentaires de ses tâches).
+- Les commentaires d'une tâche sont listés du plus ancien au plus récent par la requête dérivée `CommentaireRepository.findByTacheIdOrderByDateAsc`.
