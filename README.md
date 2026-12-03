@@ -14,9 +14,11 @@ Prérequis : JDK 17+ et Maven.
 |---|---|
 | `mvn compile` | Compile le code |
 | `mvn test` | Lance les tests |
-| `mvn package` | Compile, teste et crée le jar |
-| `mvn compile exec:java` | Exécute `App.main` |
+| `mvn spring-boot:run` | Démarre l'application (scénario `DemoKanban` + console H2) |
+| `mvn package` | Compile, teste et crée le jar `target/kanban-board-1.0.0.jar` |
 | `mvn clean package` | Supprime `target/` et recompile tout |
+
+Les données sont stockées dans `data/` : supprimer ce dossier (application arrêtée) remet la base à zéro, et les données de démonstration seront recréées au prochain démarrage.
 
 ## Questions du TP1
 

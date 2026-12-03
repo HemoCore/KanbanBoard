@@ -129,18 +129,6 @@ public class DemoKanban implements CommandLineRunner {
         demoLimiteEnCours();
         demoTris();
         demoPagination();
-
-        /*System.out.println("\n--- Test de persistance du statut ---");
-
-        tacheService.parStatut(Statut.A_FAIRE)
-                .stream()
-                .findFirst()
-                .ifPresent(tache -> {
-                    tacheService.changerStatut(tache.getId(), Statut.EN_COURS);
-                    System.out.println(tacheService.trouver(tache.getId()));
-                });
-
-         */
     }
 
     /** US-5 : organiser les tâches en projets. */
