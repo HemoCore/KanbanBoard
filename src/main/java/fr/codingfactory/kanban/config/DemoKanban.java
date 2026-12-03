@@ -8,6 +8,7 @@ import fr.codingfactory.kanban.model.Tache;
 import fr.codingfactory.kanban.model.Utilisateur;
 import fr.codingfactory.kanban.service.ProjetService;
 import fr.codingfactory.kanban.service.Statistiques;
+import fr.codingfactory.kanban.service.StatistiquesService;
 import fr.codingfactory.kanban.service.TacheService;
 import fr.codingfactory.kanban.service.UtilisateurService;
 import org.springframework.boot.CommandLineRunner;
@@ -25,12 +26,15 @@ public class DemoKanban implements CommandLineRunner {
     private final TacheService tacheService;
     private final UtilisateurService utilisateurService;
     private final ProjetService projetService;
+    private final StatistiquesService statistiquesService;
 
     public DemoKanban(TacheService tacheService, UtilisateurService utilisateurService,
-                      ProjetService projetService) {
+                      ProjetService projetService,StatistiquesService statistiquesService) {
+
         this.tacheService = tacheService;
         this.utilisateurService = utilisateurService;
         this.projetService = projetService;
+        this.statistiquesService = statistiquesService;
     }
 
     @Override
@@ -61,6 +65,18 @@ public class DemoKanban implements CommandLineRunner {
         System.out.println("Par statut      : " + stats.nombreParStatutComplet());
         System.out.println("Avancement      : " + Math.round(stats.tauxAvancement()) + " %");
         System.out.println(stats.resumeParUtilisateur());
+
+        // US-9 : charge par utilisateur en JPQL
+        System.out.println("\n--- Charge par utilisateur (JPQL) ---");
+
+        statistiquesService.chargeParUtilisateur().forEach(r ->
+                System.out.println(r.nom() + " : " + r.nombreTaches())
+        );
+
+        // US-9 : tâches en retard en JPQL
+        System.out.println("\n--- Tâches en retard (JPQL) ---");
+        statistiquesService.enRetard().forEach(System.out::println);
+
         System.out.println();
 
         Utilisateur alice = utilisateurService.trouverParEmail("alice@kanban.fr");
