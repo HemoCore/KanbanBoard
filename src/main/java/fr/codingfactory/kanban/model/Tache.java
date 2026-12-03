@@ -54,6 +54,11 @@ public class Tache implements Comparable<Tache> {
     @JoinColumn(name = "assigne_id")
     private Utilisateur assigne;
 
+    /** Côté propriétaire de la relation Projet ↔ Tache : porte la colonne projet_id. */
+    @ManyToOne
+    @JoinColumn(name = "projet_id")
+    private Projet projet;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "tache_etiquettes", joinColumns = @JoinColumn(name = "tache_id"))
     @Column(name = "etiquette")
@@ -82,6 +87,11 @@ public class Tache implements Comparable<Tache> {
 
     public void assigner(Utilisateur utilisateur) {
         this.assigne = utilisateur;
+    }
+
+    /** Appelé uniquement par Projet.ajouterTache, qui garde les deux côtés cohérents. */
+    void rattacherA(Projet projet) {
+        this.projet = projet;
     }
 
     public void changerStatut(Statut nouveau) {
@@ -125,6 +135,7 @@ public class Tache implements Comparable<Tache> {
     public Priorite getPriorite() { return priorite; }
     public LocalDate getEcheance() { return echeance; }
     public Utilisateur getAssigne() { return assigne; }
+    public Projet getProjet() { return projet; }
     public Set<String> getEtiquettes() { return Collections.unmodifiableSortedSet(new TreeSet<>(etiquettes)); }
 
     public void setTitre(String titre) {

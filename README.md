@@ -81,16 +81,15 @@ Paramètres de connexion :
 Cliquer sur **Connect**.
 
 ## Schéma des tables
-## Schéma des tables
 
 ```text
-UTILISATEUR
-├── ID (PK)
-├── NOM
-└── EMAIL (UNIQUE)
-        │
-        │ 1:N
-        ▼
+UTILISATEUR                    PROJET
+├── ID (PK)                    ├── ID (PK)
+├── NOM                        └── NOM (UNIQUE)
+└── EMAIL (UNIQUE)                     │
+        │                              │ 1:N
+        │ 1:N                          │
+        ▼                              ▼
 TACHE
 ├── ID (PK)
 ├── TITRE
@@ -98,7 +97,8 @@ TACHE
 ├── PRIORITE
 ├── STATUT
 ├── ECHEANCE
-└── ASSIGNE_ID (FK → UTILISATEUR.ID)
+├── ASSIGNE_ID (FK → UTILISATEUR.ID)
+└── PROJET_ID  (FK → PROJET.ID)
         │
         │ 1:N
         ▼
@@ -106,3 +106,10 @@ TACHE_ETIQUETTES
 ├── TACHE_ID (FK → TACHE.ID)
 └── ETIQUETTE
 ```
+
+### Relation Projet ↔ Tache (US-5)
+
+- `Tache.projet` est annoté `@ManyToOne` + `@JoinColumn(name = "projet_id")` : c'est le **côté propriétaire**, celui qui porte la clé étrangère.
+- `Projet.taches` est annoté `@OneToMany(mappedBy = "projet", cascade = CascadeType.REMOVE, orphanRemoval = true)` : c'est le **côté inverse**. Grâce à la cascade, **supprimer un projet supprime ses tâches**.
+- `Projet.ajouterTache(tache)` met à jour les deux côtés de la relation en une seule fois, pour qu'ils restent cohérents en mémoire.
+- Les tâches d'un projet sont listées par la requête dérivée `TacheRepository.findByProjetId`.
