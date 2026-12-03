@@ -62,3 +62,47 @@ repoTaches.findAll(nonNull);
 ```
 
 Cet appel compile avec Predicate<? super T>, mais pas avec Predicate<T>.
+
+## Console H2
+
+Une fois l'application démarrée, accéder à :
+
+http://localhost:8080/h2-console
+
+Paramètres de connexion :
+
+| Paramètre | Valeur |
+|---|---|
+| Driver Class | `org.h2.Driver` |
+| JDBC URL | `jdbc:h2:file:./data/kanban` |
+| User Name | `sa` |
+| Password | Vide |
+
+Cliquer sur **Connect**.
+
+## Schéma des tables
+## Schéma des tables
+
+```text
+UTILISATEUR
+├── ID (PK)
+├── NOM
+└── EMAIL (UNIQUE)
+        │
+        │ 1:N
+        ▼
+TACHE
+├── ID (PK)
+├── TITRE
+├── DESCRIPTION
+├── PRIORITE
+├── STATUT
+├── ECHEANCE
+└── ASSIGNE_ID (FK → UTILISATEUR.ID)
+        │
+        │ 1:N
+        ▼
+TACHE_ETIQUETTES
+├── TACHE_ID (FK → TACHE.ID)
+└── ETIQUETTE
+```

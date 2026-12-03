@@ -57,6 +57,48 @@ public class DemoKanban implements CommandLineRunner {
         System.out.println("Avancement      : " + Math.round(stats.tauxAvancement()) + " %");
         System.out.println(stats.resumeParUtilisateur());
         System.out.println();
+
+        Utilisateur alice = utilisateurService.trouverParEmail("alice@kanban.fr");
+
+        System.out.println("\n--- Tâches d'Alice (utilisateur "
+                + alice.getId() + ") ---");
+
+        tacheService.assigneesA(alice.getId())
+                .forEach(System.out::println);
+
+        System.out.println("\n--- Recherche : priorité CRITIQUE et mot « base » ---");
+
+        tacheService.rechercher(null, Priorite.CRITIQUE, null, "base", null)
+                .forEach(System.out::println);
+
+        System.out.println("\n--- Recherche : étiquette « ux » ---");
+
+        tacheService.rechercher(null, null, null, null, "ux")
+                .forEach(System.out::println);
+
+        System.out.println("\n--- Recherche sans critères ---");
+        tacheService.rechercher(null, null, null, null, null)
+                .forEach(System.out::println);
+
+        System.out.println("\n--- Recherche : mot « BASE » ---");
+        tacheService.rechercher(null, null, null, "BASE", null)
+                .forEach(System.out::println);
+
+        System.out.println("\n--- Recherche : étiquette « UX » ---");
+        tacheService.rechercher(null, null, null, null, "UX")
+                .forEach(System.out::println);
+
+        /*System.out.println("\n--- Test de persistance du statut ---");
+
+        tacheService.parStatut(Statut.A_FAIRE)
+                .stream()
+                .findFirst()
+                .ifPresent(tache -> {
+                    tacheService.changerStatut(tache.getId(), Statut.EN_COURS);
+                    System.out.println(tacheService.trouver(tache.getId()));
+                });
+
+         */
     }
 
     private void creerDonneesDeDemo() {

@@ -38,4 +38,9 @@ public class UtilisateurService {
     public long compter() {
         return utilisateurs.count();
     }
+
+    public Utilisateur trouverParEmail(String email) {
+        return utilisateurs.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new UtilisateurIntrouvableException(email));
+    }
 }
