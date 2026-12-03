@@ -189,3 +189,20 @@ Hibernate récupère désormais les tâches et leurs associations dans une seule
 **Gain :** réduction de 88,9 % du nombre de requêtes SQL, avec conservation du résultat et de l'ordre de tri.
 
 **Choix de conception :** l'optimisation cible uniquement la méthode `findAll(Sort sort)` afin de ne pas perturber la pagination de l'US-11. Aucune modification des entités ni des règles métier n'est nécessaire.
+
+### US-7 — Menu console
+
+Après la démonstration, un menu (`config/MenuConsole`) permet de piloter le Kanban au clavier :
+
+| Choix | Action |
+|---|---|
+| 1 | Lister les tâches |
+| 2 | Créer une tâche (titre, description, priorité, échéance, étiquettes) |
+| 3 | Faire avancer une tâche (id puis nouveau statut) |
+| 4 | Rechercher des tâches (statut, priorité, personne, mot, étiquette : tous facultatifs) |
+| 0 | Quitter |
+
+- Les erreurs métier (`KanbanException`) et les saisies invalides (nombre, statut, date) s'affichent sous la forme `Refuse : ...`, puis le menu revient : le programme ne s'arrête pas.
+- Le menu ne contient aucune règle métier : il lit la saisie et appelle `TacheService`.
+- `@Order` fait passer la démonstration (`DemoKanban`, ordre 1) avant le menu (ordre 2).
+- Le menu est activé par `kanban.menu.actif=true` dans `application.properties`. Avec `false`, seule la démonstration s'exécute.
