@@ -15,6 +15,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import org.hibernate.annotations.Formula;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -52,7 +53,23 @@ public class Tache implements Comparable<Tache> {
     @Column(nullable = false)
     private Priorite priorite;
 
-    private LocalDate echeance; 
+    /**
+     * Poids de la priorité calculé par la base (CRITIQUE = 4 ... BASSE = 1).
+     * Lecture seule : sert uniquement à trier en base selon l'ordre métier,
+     * car la colonne priorite est stockée en texte (tri alphabétique sinon).
+     */
+    @Formula("""
+            case priorite
+                when 'CRITIQUE' then 4
+                when 'HAUTE' then 3
+                when 'MOYENNE' then 2
+                when 'BASSE' then 1
+                else 0
+            end
+            """)
+    private int poidsPriorite;
+
+    private LocalDate echeance;
 
     @ManyToOne
     @JoinColumn(name = "assigne_id")
