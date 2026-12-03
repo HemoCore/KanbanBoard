@@ -2,9 +2,11 @@ package fr.codingfactory.kanban.config;
 
 import fr.codingfactory.kanban.exception.KanbanException;
 import fr.codingfactory.kanban.model.Priorite;
+import fr.codingfactory.kanban.model.Projet;
 import fr.codingfactory.kanban.model.Statut;
 import fr.codingfactory.kanban.model.Tache;
 import fr.codingfactory.kanban.model.Utilisateur;
+import fr.codingfactory.kanban.service.ProjetService;
 import fr.codingfactory.kanban.service.Statistiques;
 import fr.codingfactory.kanban.service.TacheService;
 import fr.codingfactory.kanban.service.UtilisateurService;
@@ -22,10 +24,13 @@ public class DemoKanban implements CommandLineRunner {
 
     private final TacheService tacheService;
     private final UtilisateurService utilisateurService;
+    private final ProjetService projetService;
 
-    public DemoKanban(TacheService tacheService, UtilisateurService utilisateurService) {
+    public DemoKanban(TacheService tacheService, UtilisateurService utilisateurService,
+                      ProjetService projetService) {
         this.tacheService = tacheService;
         this.utilisateurService = utilisateurService;
+        this.projetService = projetService;
     }
 
     @Override
@@ -88,6 +93,8 @@ public class DemoKanban implements CommandLineRunner {
         tacheService.rechercher(null, null, null, null, "UX")
                 .forEach(System.out::println);
 
+        demoProjets();
+
         /*System.out.println("\n--- Test de persistance du statut ---");
 
         tacheService.parStatut(Statut.A_FAIRE)
@@ -99,6 +106,35 @@ public class DemoKanban implements CommandLineRunner {
                 });
 
          */
+    }
+
+    /** US-5 : organiser les tâches en projets. */
+    private void demoProjets() {
+        System.out.println("\n=== US-5 : Projets ===");
+        if (projetService.compter() == 0) {
+            System.out.println("Aucun projet : les tâches existantes sont rangées dans « Application Kanban »");
+            Projet kanban = projetService.creer("Application Kanban");
+            tacheService.lister().forEach(t -> projetService.ajouterTache(kanban.getId(), t.getId()));
+        }
+
+        for (Projet p : projetService.lister()) {
+            System.out.println("\n--- Tâches du " + p + " ---");
+            projetService.tachesDe(p.getId()).forEach(System.out::println);
+        }
+
+        System.out.println("\n--- Supprimer un projet supprime ses tâches ---");
+        Projet jetable = projetService.creer("Projet jetable");
+        Tache brouillon = tacheService.creer("Tâche brouillon", null, Priorite.BASSE, null);
+        projetService.ajouterTache(jetable.getId(), brouillon.getId());
+        System.out.println("Avant suppression : " + tacheService.compter() + " tâche(s), "
+                + projetService.tachesDe(jetable.getId()).size() + " dans " + jetable);
+        projetService.supprimer(jetable.getId());
+        System.out.println("Après suppression : " + tacheService.compter() + " tâche(s)");
+        try {
+            tacheService.trouver(brouillon.getId());
+        } catch (KanbanException e) {
+            System.out.println("Refusé : " + e.getMessage());
+        }
     }
 
     private void creerDonneesDeDemo() {
