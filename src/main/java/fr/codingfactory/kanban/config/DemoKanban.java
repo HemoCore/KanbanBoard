@@ -87,6 +87,18 @@ public class DemoKanban implements CommandLineRunner {
         System.out.println("\n--- Recherche : étiquette « UX » ---");
         tacheService.rechercher(null, null, null, null, "UX")
                 .forEach(System.out::println);
+
+        /*System.out.println("\n--- Test de persistance du statut ---");
+
+        tacheService.parStatut(Statut.A_FAIRE)
+                .stream()
+                .findFirst()
+                .ifPresent(tache -> {
+                    tacheService.changerStatut(tache.getId(), Statut.EN_COURS);
+                    System.out.println(tacheService.trouver(tache.getId()));
+                });
+
+         */
     }
 
     private void creerDonneesDeDemo() {
