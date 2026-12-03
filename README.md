@@ -108,6 +108,13 @@ TACHE_ETIQUETTES                COMMENTAIRE
                                 ├── TEXTE
                                 ├── TACHE_ID  (FK → TACHE.ID)       ← TACHE 1:N COMMENTAIRE
                                 └── AUTEUR_ID (FK → UTILISATEUR.ID) ← UTILISATEUR 1:N COMMENTAIRE
+
+CHANGEMENT_STATUT                                                    ← TACHE 1:N CHANGEMENT_STATUT
+├── ID (PK)
+├── ANCIEN_STATUT
+├── NOUVEAU_STATUT
+├── DATE
+└── TACHE_ID (FK → TACHE.ID)
 ```
 
 ### Relation Projet ↔ Tache (US-5)
@@ -122,6 +129,14 @@ TACHE_ETIQUETTES                COMMENTAIRE
 - `Commentaire` a deux `@ManyToOne` obligatoires : `tache` (colonne `tache_id`) et `auteur` (colonne `auteur_id`, un `Utilisateur`). La date est fixée à la création.
 - `Tache.commentaires` est le côté inverse : `@OneToMany(mappedBy = "tache", cascade = CascadeType.REMOVE, orphanRemoval = true)`. **Supprimer une tâche supprime ses commentaires** (et donc supprimer un projet supprime aussi les commentaires de ses tâches).
 - Les commentaires d'une tâche sont listés du plus ancien au plus récent par la requête dérivée `CommentaireRepository.findByTacheIdOrderByDateAsc`.
+
+### Historique des changements de statut (US-8)
+
+- `ChangementStatut` est une entité horodatée : `ancienStatut` et `nouveauStatut` (`@Enumerated(STRING)`), `date` (`LocalDateTime`) et un `@ManyToOne` obligatoire vers `tache` (colonne `tache_id`).
+- Le changement est enregistré dans `TacheService.changerStatut`, annoté `@Transactional` : la tâche et son historique sont enregistrés ensemble. Une transition refusée n'est pas enregistrée (l'exception est levée avant), et un statut inchangé non plus.
+- `Tache.historique` est le côté inverse : `@OneToMany(mappedBy = "tache", cascade = CascadeType.REMOVE, orphanRemoval = true)`. **Supprimer une tâche (ou son projet) supprime son historique.**
+- L'historique d'une tâche est lu par la requête dérivée `ChangementStatutRepository.findByTacheIdOrderByDateAscIdAsc` (le tri par id départage deux changements au même instant).
+- Visible dans `DemoKanban` (section US-8) et dans le menu console (choix 5).
 
 ### Limite de tâches en cours (US-10)
 
@@ -200,6 +215,7 @@ Après la démonstration, un menu (`config/MenuConsole`) permet de piloter le Ka
 | 2 | Créer une tâche (titre, description, priorité, échéance, étiquettes) |
 | 3 | Faire avancer une tâche (id puis nouveau statut) |
 | 4 | Rechercher des tâches (statut, priorité, personne, mot, étiquette : tous facultatifs) |
+| 5 | Historique des changements de statut d'une tâche (US-8) |
 | 0 | Quitter |
 
 - Les erreurs métier (`KanbanException`) et les saisies invalides (nombre, statut, date) s'affichent sous la forme `Refuse : ...`, puis le menu revient : le programme ne s'arrête pas.

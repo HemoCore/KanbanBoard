@@ -89,6 +89,10 @@ public class Tache implements Comparable<Tache> {
     @OneToMany(mappedBy = "tache", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<Commentaire> commentaires = new ArrayList<>();
 
+    /** Côté inverse : supprimer une tâche supprime son historique de statuts. */
+    @OneToMany(mappedBy = "tache", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<ChangementStatut> historique = new ArrayList<>();
+
     protected Tache() {
     }
 
