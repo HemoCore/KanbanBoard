@@ -218,6 +218,7 @@ Après la démonstration, un menu (`config/MenuConsole`) permet de piloter le Ka
 | 3 | Faire avancer une tâche (id puis nouveau statut) |
 | 4 | Rechercher des tâches (statut, priorité, personne, mot, étiquette : tous facultatifs) |
 | 5 | Historique des changements de statut d'une tâche (US-8) |
+| 6 | Assigner une tâche à une personne (la limite WIP de l'US-10 s'applique) |
 | 0 | Quitter |
 
 - Les erreurs métier (`KanbanException`) et les saisies invalides (nombre, statut, date) s'affichent sous la forme `Refuse : ...`, puis le menu revient : le programme ne s'arrête pas.
