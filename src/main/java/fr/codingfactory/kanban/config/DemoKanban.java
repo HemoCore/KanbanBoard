@@ -21,6 +21,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -123,6 +124,7 @@ public class DemoKanban implements CommandLineRunner {
 
         demoProjets();
         demoCommentaires();
+        demoLimiteEnCours();
         demoTris();
         demoPagination();
 
@@ -165,6 +167,28 @@ public class DemoKanban implements CommandLineRunner {
             tacheService.trouver(brouillon.getId());
         } catch (KanbanException e) {
             System.out.println("Refusé : " + e.getMessage());
+        }
+    }
+
+    /** US-10 : limiter le nombre de tâches EN_COURS par personne. */
+    private void demoLimiteEnCours() {
+        int limite = tacheService.getLimiteEnCours();
+        System.out.println("\n=== US-10 : Limite de " + limite + " tâche(s) EN_COURS par personne ===");
+        Utilisateur bob = utilisateurService.trouverParEmail("bob@kanban.fr");
+
+        List<Tache> temporaires = new ArrayList<>();
+        try {
+            for (int i = 1; i <= limite + 1; i++) {
+                Tache t = tacheService.creer("Tâche WIP " + i, null, Priorite.MOYENNE, null);
+                temporaires.add(t);
+                tacheService.assigner(t.getId(), bob.getId());
+                tacheService.changerStatut(t.getId(), Statut.EN_COURS);
+                System.out.println("Bob passe EN_COURS : " + tacheService.trouver(t.getId()));
+            }
+        } catch (KanbanException e) {
+            System.out.println("Refusé : " + e.getMessage());
+        } finally {
+            temporaires.forEach(t -> tacheService.supprimer(t.getId()));
         }
     }
 
