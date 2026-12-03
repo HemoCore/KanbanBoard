@@ -16,6 +16,7 @@ import fr.codingfactory.kanban.service.tri.TriParEcheance;
 import fr.codingfactory.kanban.service.tri.TriParStatut;
 import fr.codingfactory.kanban.service.tri.TriParTitre;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
@@ -29,6 +30,7 @@ import java.util.List;
  * C'est le "main" de notre application console.
  */
 @Component
+@Order(1)
 public class DemoKanban implements CommandLineRunner {
 
     private final TacheService tacheService;
