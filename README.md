@@ -121,4 +121,19 @@ TACHE_ETIQUETTES                COMMENTAIRE
 
 - `Commentaire` a deux `@ManyToOne` obligatoires : `tache` (colonne `tache_id`) et `auteur` (colonne `auteur_id`, un `Utilisateur`). La date est fixée à la création.
 - `Tache.commentaires` est le côté inverse : `@OneToMany(mappedBy = "tache", cascade = CascadeType.REMOVE, orphanRemoval = true)`. **Supprimer une tâche supprime ses commentaires** (et donc supprimer un projet supprime aussi les commentaires de ses tâches).
+- 
 - Les commentaires d'une tâche sont listés du plus ancien au plus récent par la requête dérivée `CommentaireRepository.findByTacheIdOrderByDateAsc`.
+### US-11 — Tri et pagination des tâches
+
+- Utilisation de `Sort` et `Pageable` de Spring Data JPA pour effectuer le tri et la pagination directement en base de données.
+- Mise en place du design pattern **Strategy** avec l'interface `StrategieTri` et quatre stratégies :
+    - `TriParPriorite` : priorité décroissante, échéance croissante (dates nulles à la fin), puis identifiant.
+    - `TriParTitre` : ordre alphabétique des titres.
+    - `TriParEcheance` : échéance croissante, dates nulles à la fin, puis identifiant.
+    - `TriParStatut` : tri par statut, puis par titre.
+- Utilisation de l'annotation Hibernate `@Formula` pour calculer le poids des priorités sans ajouter de colonne physique en base.
+- Conservation de l'ordre naturel des tâches défini par le `Comparator` Java.
+- Pagination combinable avec les différentes stratégies de tri.
+- Démonstration des quatre tris et du parcours de toutes les pages dans `DemoKanban`.
+
+**Choix de conception :** le pattern Strategy permet de choisir ou d'ajouter une stratégie de tri sans modifier la logique de `TacheService`. L'annotation Hibernate `@Formula permet de reproduire l'ordre naturel des priorités directement en base, tout en restant compatible avec Sort et Pageable, sans ajouter de colonne physique.

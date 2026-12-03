@@ -12,10 +12,16 @@ import fr.codingfactory.kanban.service.Statistiques;
 import fr.codingfactory.kanban.service.StatistiquesService;
 import fr.codingfactory.kanban.service.TacheService;
 import fr.codingfactory.kanban.service.UtilisateurService;
+import fr.codingfactory.kanban.service.tri.TriParEcheance;
+import fr.codingfactory.kanban.service.tri.TriParStatut;
+import fr.codingfactory.kanban.service.tri.TriParTitre;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * Scénario de démonstration, exécuté une fois après le démarrage.
@@ -29,6 +35,9 @@ public class DemoKanban implements CommandLineRunner {
     private final ProjetService projetService;
     private final StatistiquesService statistiquesService;
     private final CommentaireService commentaireService;
+
+    /** Échéance commune à deux tâches HAUTE, pour montrer le départage par id dans le tri. */
+    private static final LocalDate ECHEANCE_COMMUNE = LocalDate.of(2026, 12, 4);
 
     public DemoKanban(TacheService tacheService, UtilisateurService utilisateurService,
                       ProjetService projetService, StatistiquesService statistiquesService,
@@ -114,6 +123,8 @@ public class DemoKanban implements CommandLineRunner {
 
         demoProjets();
         demoCommentaires();
+        demoTris();
+        demoPagination();
 
         /*System.out.println("\n--- Test de persistance du statut ---");
 
@@ -182,6 +193,54 @@ public class DemoKanban implements CommandLineRunner {
                 + commentaireService.compterPour(temporaire.getId()) + " sur la tâche supprimée");
     }
 
+    /** US-11 : trier les tâches (tri exécuté en base avec Sort). */
+    private void demoTris() {
+        System.out.println("\n=== US-11 : Tris ===");
+
+        // 1. Le tri par défaut : lister() utilise TriParPriorite
+        afficher("Ordre naturel : priorité décroissante, puis échéance (sans date à la fin), puis id",
+                tacheService.lister());
+
+        // 2. Les autres stratégies, choisies par l'appelant
+        afficher("Tri par titre (A → Z)",
+                tacheService.lister(new TriParTitre()));
+        afficher("Tri par échéance (la plus proche d'abord)",
+                tacheService.lister(new TriParEcheance()));
+        afficher("Tri par statut, puis titre",
+                tacheService.lister(new TriParStatut()));
+    }
+
+    /** Affiche une liste de tâches avec leur échéance, pour voir les critères de tri. */
+    private void afficher(String titre, List<Tache> liste) {
+        System.out.println("\n--- " + titre + " ---");
+        liste.forEach(t -> System.out.println(t + " échéance=" + t.getEcheance()));
+    }
+
+    /** US-11 : paginer les tâches. */
+    private void demoPagination() {
+        System.out.println("\n=== US-11 : Pagination ===");
+
+        // Première page (numéro 0), 2 tâches par page, triées par titre
+        Page<Tache> page = tacheService.lister(
+                PageRequest.of(0, 2, new TriParTitre().obtenirTri())
+        );
+
+        System.out.println("Nombre total de tâches : " + page.getTotalElements());
+        System.out.println("Nombre total de pages : " + page.getTotalPages());
+
+        // On parcourt toutes les pages : nextPageable() garde la taille et le tri
+        while (true) {
+            System.out.println("\n--- Page " + (page.getNumber() + 1)
+                    + " / " + page.getTotalPages() + " ---");
+            page.getContent().forEach(System.out::println);
+
+            if (!page.hasNext()) {
+                break;
+            }
+            page = tacheService.lister(page.nextPageable());
+        }
+    }
+
     private void creerDonneesDeDemo() {
         System.out.println("Base vide : création des données de démonstration");
         Utilisateur alice = utilisateurService.creer("Alice", "alice@kanban.fr");
@@ -189,10 +248,16 @@ public class DemoKanban implements CommandLineRunner {
 
         LocalDate j = LocalDate.now();
         Tache t1 = tacheService.creer("Maquetter l'écran d'accueil", "Figma",
-                Priorite.HAUTE, j.plusDays(2), "ux");
+                Priorite.HAUTE, ECHEANCE_COMMUNE, "ux");
         Tache t2 = tacheService.creer("Créer la base de données", null,
                 Priorite.CRITIQUE, j.plusDays(1), "back", "jpa");
-        tacheService.creer("Écrire le README", null, Priorite.BASSE, null, "doc");
+        tacheService.creer("Ecrire le README", null, Priorite.BASSE, null, "doc");
+        // Deux tâches HAUTE pour illustrer les critères secondaires du tri :
+        // même échéance que t1 (départage par id) et sans échéance (à la fin)
+        tacheService.creer("Rédiger les tests unitaires", null,
+                Priorite.HAUTE, ECHEANCE_COMMUNE, "test");
+        tacheService.creer("Configurer l'intégration continue", null,
+                Priorite.HAUTE, null, "ci");
 
         tacheService.assigner(t1.getId(), alice.getId());
         tacheService.assigner(t2.getId(), bob.getId());
