@@ -2,19 +2,23 @@ package fr.codingfactory.kanban.service;
 
 import fr.codingfactory.kanban.exception.LimiteEnCoursAtteinteException;
 import fr.codingfactory.kanban.exception.TacheIntrouvableException;
+import fr.codingfactory.kanban.model.ChangementStatut;
 import fr.codingfactory.kanban.model.Priorite;
 import fr.codingfactory.kanban.model.Statut;
 import fr.codingfactory.kanban.model.Tache;
 import fr.codingfactory.kanban.model.Utilisateur;
+import fr.codingfactory.kanban.repository.ChangementStatutRepository;
 import fr.codingfactory.kanban.repository.TacheRepository;
 
 import org.springframework.beans.factory.annotation.Value;
 import fr.codingfactory.kanban.service.tri.StrategieTri;
 import fr.codingfactory.kanban.service.tri.TriParPriorite;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.data.domain.Page;
@@ -25,13 +29,16 @@ public class TacheService {
 
     private final TacheRepository taches;
     private final UtilisateurService utilisateurs;
+    private final ChangementStatutRepository changements;
     private final Clock clock;
     private final int limiteEnCours;
 
-    public TacheService(TacheRepository taches, UtilisateurService utilisateurs, Clock clock,
+    public TacheService(TacheRepository taches, UtilisateurService utilisateurs,
+                        ChangementStatutRepository changements, Clock clock,
                         @Value("${kanban.wip.limite-par-personne}") int limiteEnCours) {
         this.taches = taches;
         this.utilisateurs = utilisateurs;
+        this.changements = changements;
         this.clock = clock;
         this.limiteEnCours = limiteEnCours;
     }
@@ -72,13 +79,25 @@ public class TacheService {
         return taches.save(t);
     }
 
+    @Transactional
     public Tache changerStatut(Long id, Statut nouveau) {
         Tache t = trouver(id);
         if (nouveau == Statut.EN_COURS && t.getStatut() != Statut.EN_COURS) {
             verifierLimiteEnCours(t.getAssigne());
         }
+        Statut ancien = t.getStatut();
         t.changerStatut(nouveau);
-        return taches.save(t);
+        Tache enregistree = taches.save(t);
+        if (ancien != nouveau) {
+            changements.save(new ChangementStatut(enregistree, ancien, nouveau, LocalDateTime.now(clock)));
+        }
+        return enregistree;
+    }
+
+    /** US-8 : les changements de statut d'une tâche, du plus ancien au plus récent. */
+    public List<ChangementStatut> historique(Long tacheId) {
+        trouver(tacheId);
+        return changements.findByTacheIdOrderByDateAscIdAsc(tacheId);
     }
 
     public Tache assigner(Long id, Long utilisateurId) {

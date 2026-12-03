@@ -14,6 +14,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import fr.codingfactory.kanban.exception.KanbanException;
+import fr.codingfactory.kanban.model.ChangementStatut;
 import fr.codingfactory.kanban.model.Priorite;
 import fr.codingfactory.kanban.model.Statut;
 import fr.codingfactory.kanban.model.Tache;
@@ -46,6 +47,7 @@ public class MenuConsole implements CommandLineRunner{
                     case "2" -> creerTache();
                     case "3" -> faireAvancer();
                     case "4" -> rechercher();
+                    case "5" -> afficherHistorique();
                     case "0" -> quitter = true;
                     default -> System.out.println("Choix inconnu : " + choix);
                 }
@@ -64,6 +66,7 @@ public class MenuConsole implements CommandLineRunner{
         System.out.println("2. Creer une tache");
         System.out.println("3. Faire avancer une tache");
         System.out.println("4. Rechercher des taches");
+        System.out.println("5. Historique d'une tache");
         System.out.println("0. Quitter");
         System.out.print("Votre choix : ");
     }
@@ -153,6 +156,17 @@ public class MenuConsole implements CommandLineRunner{
         String etiquette = lireTexteFacultatif("Etiquette");
 
         afficher(tacheService.rechercher(statut, priorite, assigneId, mot, etiquette));
+    }
+
+    private void afficherHistorique() {
+        Long id = lireLong("Id de la tache");
+        System.out.println(tacheService.trouver(id));
+        List<ChangementStatut> historique = tacheService.historique(id);
+        if (historique.isEmpty()) {
+            System.out.println("Aucun changement de statut.");
+            return;
+        }
+        historique.forEach(System.out::println);
     }
 
     private void afficher(List<Tache> taches) {

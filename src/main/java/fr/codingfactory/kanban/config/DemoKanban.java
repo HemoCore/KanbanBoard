@@ -126,6 +126,7 @@ public class DemoKanban implements CommandLineRunner {
 
         demoProjets();
         demoCommentaires();
+        demoHistorique();
         demoLimiteEnCours();
         demoTris();
         demoPagination();
@@ -155,6 +156,32 @@ public class DemoKanban implements CommandLineRunner {
         System.out.println("Après suppression : " + tacheService.compter() + " tâche(s)");
         try {
             tacheService.trouver(brouillon.getId());
+        } catch (KanbanException e) {
+            System.out.println("Refusé : " + e.getMessage());
+        }
+    }
+
+    /** US-8 : historique des changements de statut d'une tâche. */
+    private void demoHistorique() {
+        System.out.println("\n=== US-8 : Historique des statuts ===");
+        Tache t = tacheService.creer("Tâche suivie", null, Priorite.MOYENNE, null);
+
+        tacheService.changerStatut(t.getId(), Statut.EN_COURS);
+        tacheService.changerStatut(t.getId(), Statut.EN_REVUE);
+        tacheService.changerStatut(t.getId(), Statut.TERMINEE);
+        try {
+            tacheService.changerStatut(t.getId(), Statut.A_FAIRE);
+        } catch (KanbanException e) {
+            System.out.println("Refusé : " + e.getMessage() + " (non enregistré dans l'historique)");
+        }
+
+        System.out.println("\n--- Historique de " + tacheService.trouver(t.getId()) + " ---");
+        tacheService.historique(t.getId()).forEach(System.out::println);
+
+        System.out.println("\n--- Supprimer une tâche supprime son historique ---");
+        tacheService.supprimer(t.getId());
+        try {
+            tacheService.historique(t.getId());
         } catch (KanbanException e) {
             System.out.println("Refusé : " + e.getMessage());
         }
