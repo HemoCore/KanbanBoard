@@ -122,3 +122,11 @@ TACHE_ETIQUETTES                COMMENTAIRE
 - `Commentaire` a deux `@ManyToOne` obligatoires : `tache` (colonne `tache_id`) et `auteur` (colonne `auteur_id`, un `Utilisateur`). La date est fixée à la création.
 - `Tache.commentaires` est le côté inverse : `@OneToMany(mappedBy = "tache", cascade = CascadeType.REMOVE, orphanRemoval = true)`. **Supprimer une tâche supprime ses commentaires** (et donc supprimer un projet supprime aussi les commentaires de ses tâches).
 - Les commentaires d'une tâche sont listés du plus ancien au plus récent par la requête dérivée `CommentaireRepository.findByTacheIdOrderByDateAsc`.
+
+### Limite de tâches en cours (US-10)
+
+- La limite est réglée dans `application.properties` : `kanban.wip.limite-par-personne=3`. Elle est injectée dans `TacheService` par le constructeur (`@Value`).
+- Elle est vérifiée par la requête dérivée `TacheRepository.countByAssigneIdAndStatut(utilisateurId, EN_COURS)` :
+  - quand une tâche assignée passe `EN_COURS` (`changerStatut`) ;
+  - quand une tâche déjà `EN_COURS` est assignée à une autre personne (`assigner`).
+- Au-delà de la limite, l'exception métier `LimiteEnCoursAtteinteException` est levée. Une tâche sans personne assignée n'est pas limitée.
