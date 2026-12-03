@@ -1,10 +1,14 @@
 package fr.codingfactory.kanban.repository;
 
 import fr.codingfactory.kanban.model.*;
+import fr.codingfactory.kanban.service.tri.TriParPriorite;
+import fr.codingfactory.kanban.service.tri.TriParTitre;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Page;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -330,5 +334,72 @@ class TacheRepositoryTest {
                 .containsExactly(
                         "Retard ancien",
                         "Retard récent");
+    }
+
+    @Test
+    void trierParPriorite() {
+        // Arrange
+        LocalDate date = LocalDate.of(2026, 12, 4);
+
+        Tache t5 = new Tache("Configurer Maven", null,
+                Priorite.HAUTE, date);
+
+        Tache t6 = new Tache("Configurer Git", null,
+                Priorite.HAUTE, date);
+
+        Tache t7 = new Tache("Créer les services", null,
+                Priorite.HAUTE, date.minusDays(1));
+
+        Tache t8 = new Tache("Créer le menu", null,
+                Priorite.MOYENNE, date);
+
+        taches.saveAllAndFlush(List.of(t5, t6, t7, t8));
+
+        // Act
+        List<Tache> resultat =
+                taches.findAll(new TriParPriorite().obtenirTri());
+
+        // Assert
+        assertThat(resultat)
+                .extracting(Tache::getTitre)
+                .containsExactly(
+                        "Créer la base",
+                        "Créer les services",
+                        "Configurer Maven",
+                        "Configurer Git",
+                        "Maquetter l'écran",
+                        "Tester la base",
+                        "Créer le menu",
+                        "Écrire le README");
+    }
+
+    @Test
+    void paginerTachesParTitre() {
+        // Arrange
+        PageRequest pageable = PageRequest.of(
+                0, 2, new TriParTitre().obtenirTri());
+
+        // Act
+        Page<Tache> page1 = taches.findAll(pageable);
+        Page<Tache> page2 = taches.findAll(page1.nextPageable());
+
+        // Assert
+        assertThat(page1.getTotalElements()).isEqualTo(4L);
+        assertThat(page1.getTotalPages()).isEqualTo(2);
+
+        assertThat(page1.getContent())
+                .extracting(Tache::getTitre)
+                .containsExactly(
+                        "Créer la base",
+                        "Maquetter l'écran");
+
+        assertThat(page2.getContent())
+                .extracting(Tache::getTitre)
+                .containsExactly(
+                        "Tester la base",
+                        "Écrire le README");
+
+        assertThat(page1.hasNext()).isTrue();
+        assertThat(page2.hasNext()).isFalse();
     }
 }
