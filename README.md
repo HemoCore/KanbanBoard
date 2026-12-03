@@ -167,3 +167,25 @@ mvn clean test
 ```
 
 La suite comprend 30 tests d'intégration répartis dans les quatre classes de test.
+
+### Bonus — Optimisation du chargement avec `@EntityGraph`
+
+**Problème identifié :** lors de l'affichage de toutes les tâches, Hibernate exécutait plusieurs requêtes supplémentaires pour charger les utilisateurs assignés, le projet et les étiquettes. Le problème N+1 était particulièrement visible lors du chargement des étiquettes.
+
+**Solution :** redéfinition de la méthode `findAll(Sort sort)` dans `TacheRepository` avec l'annotation `@EntityGraph(attributePaths = {"assigne", "projet", "etiquettes"})`.
+
+Hibernate récupère désormais les tâches et leurs associations dans une seule requête SQL utilisant des jointures `LEFT JOIN`.
+
+**Résultats :** comparaison effectuée sur les mêmes cinq tâches avec `spring.jpa.show-sql=true`.
+
+| Requêtes SQL | Avant | Après |
+|---|---:|---:|
+| Chargement des tâches | 1 | 1 |
+| Chargement des utilisateurs | 2 | 0 |
+| Chargement du projet | 1 | 0 |
+| Chargement des étiquettes | 5 | 0 |
+| **Total** | **9** | **1** |
+
+**Gain :** réduction de 88,9 % du nombre de requêtes SQL, avec conservation du résultat et de l'ordre de tri.
+
+**Choix de conception :** l'optimisation cible uniquement la méthode `findAll(Sort sort)` afin de ne pas perturber la pagination de l'US-11. Aucune modification des entités ni des règles métier n'est nécessaire.

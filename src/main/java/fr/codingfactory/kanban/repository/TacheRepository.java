@@ -11,6 +11,8 @@ import fr.codingfactory.kanban.model.Statut;
 import fr.codingfactory.kanban.model.Tache;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.domain.Sort;
 
 public interface TacheRepository extends JpaRepository<Tache, Long> {
     List<Tache> findByStatut(Statut statut);
@@ -19,6 +21,10 @@ public interface TacheRepository extends JpaRepository<Tache, Long> {
     List<Tache> findByTitreContainingIgnoreCase(String mot);
     long countByStatut(Statut statut);
     long countByAssigneIdAndStatut(Long utilisateurId, Statut statut);
+
+    @Override
+    @EntityGraph(attributePaths = {"assigne", "projet", "etiquettes"})
+    List<Tache> findAll(Sort sort);
 
     @Query("""
         select distinct t from Tache t
