@@ -243,7 +243,7 @@ public class DemoKanban implements CommandLineRunner {
                 tacheService.lister());
 
         // 2. Les autres stratégies, choisies par l'appelant
-        afficher("Tri par titre (A → Z)",
+        afficher("Tri par titre (A -> Z)",
                 tacheService.lister(new TriParTitre()));
         afficher("Tri par échéance (la plus proche d'abord)",
                 tacheService.lister(new TriParEcheance()));

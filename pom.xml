@@ -37,6 +37,12 @@
             <artifactId>h2</artifactId>
             <scope>runtime</scope>
         </dependency>
+        <!-- US-12 : pilote JDBC PostgreSQL (profil "postgres") -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
         <!-- Console web H2 (module séparé depuis Spring Boot 4) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
