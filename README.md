@@ -55,7 +55,7 @@ Predicate<? super T> permet d'accepter un prédicat de type T ou d'un de ses sup
 
 **Exemple :**
 
-```java
+```text
 Predicate<Object> nonNull = o -> o != null;
 
 repoTaches.findAll(nonNull);
