@@ -6,6 +6,7 @@ import fr.codingfactory.kanban.model.Projet;
 import fr.codingfactory.kanban.model.Statut;
 import fr.codingfactory.kanban.model.Tache;
 import fr.codingfactory.kanban.model.Utilisateur;
+import fr.codingfactory.kanban.service.CommentaireService;
 import fr.codingfactory.kanban.service.ProjetService;
 import fr.codingfactory.kanban.service.Statistiques;
 import fr.codingfactory.kanban.service.TacheService;
@@ -25,12 +26,14 @@ public class DemoKanban implements CommandLineRunner {
     private final TacheService tacheService;
     private final UtilisateurService utilisateurService;
     private final ProjetService projetService;
+    private final CommentaireService commentaireService;
 
     public DemoKanban(TacheService tacheService, UtilisateurService utilisateurService,
-                      ProjetService projetService) {
+                      ProjetService projetService, CommentaireService commentaireService) {
         this.tacheService = tacheService;
         this.utilisateurService = utilisateurService;
         this.projetService = projetService;
+        this.commentaireService = commentaireService;
     }
 
     @Override
@@ -94,6 +97,7 @@ public class DemoKanban implements CommandLineRunner {
                 .forEach(System.out::println);
 
         demoProjets();
+        demoCommentaires();
 
         /*System.out.println("\n--- Test de persistance du statut ---");
 
@@ -135,6 +139,31 @@ public class DemoKanban implements CommandLineRunner {
         } catch (KanbanException e) {
             System.out.println("Refusé : " + e.getMessage());
         }
+    }
+
+    /** US-6 : commenter une tâche. */
+    private void demoCommentaires() {
+        System.out.println("\n=== US-6 : Commentaires ===");
+        Utilisateur alice = utilisateurService.trouverParEmail("alice@kanban.fr");
+        Utilisateur bob = utilisateurService.trouverParEmail("bob@kanban.fr");
+        Tache commentee = tacheService.lister().get(0);
+
+        if (commentaireService.compter() == 0) {
+            commentaireService.commenter(commentee.getId(), alice.getId(), "Je peux aider sur le modèle JPA.");
+            commentaireService.commenter(commentee.getId(), bob.getId(), "Merci, je te montre les entités demain.");
+        }
+
+        System.out.println("\n--- Commentaires de " + commentee + " ---");
+        commentaireService.commentairesDe(commentee.getId()).forEach(System.out::println);
+
+        System.out.println("\n--- Supprimer une tâche supprime ses commentaires ---");
+        Tache temporaire = tacheService.creer("Tâche temporaire", null, Priorite.BASSE, null);
+        commentaireService.commenter(temporaire.getId(), alice.getId(), "Commentaire qui va disparaître");
+        System.out.println("Avant suppression : " + commentaireService.compter() + " commentaire(s), dont "
+                + commentaireService.compterPour(temporaire.getId()) + " sur " + temporaire);
+        tacheService.supprimer(temporaire.getId());
+        System.out.println("Après suppression : " + commentaireService.compter() + " commentaire(s), dont "
+                + commentaireService.compterPour(temporaire.getId()) + " sur la tâche supprimée");
     }
 
     private void creerDonneesDeDemo() {

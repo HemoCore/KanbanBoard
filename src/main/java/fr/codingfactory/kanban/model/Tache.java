@@ -1,6 +1,7 @@
 package fr.codingfactory.kanban.model;
 
 import fr.codingfactory.kanban.exception.TransitionInvalideException;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -13,11 +14,14 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -62,7 +66,11 @@ public class Tache implements Comparable<Tache> {
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "tache_etiquettes", joinColumns = @JoinColumn(name = "tache_id"))
     @Column(name = "etiquette")
-    private Set<String> etiquettes = new HashSet<>(); 
+    private Set<String> etiquettes = new HashSet<>();
+
+    /** Côté inverse : supprimer une tâche supprime ses commentaires. */
+    @OneToMany(mappedBy = "tache", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<Commentaire> commentaires = new ArrayList<>();
 
     protected Tache() {
     }
