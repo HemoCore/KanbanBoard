@@ -13,6 +13,7 @@ import fr.codingfactory.kanban.service.tri.StrategieTri;
 import fr.codingfactory.kanban.service.tri.TriParPriorite;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
@@ -24,12 +25,14 @@ public class TacheService {
 
     private final TacheRepository taches;
     private final UtilisateurService utilisateurs;
+    private final Clock clock;
     private final int limiteEnCours;
 
-    public TacheService(TacheRepository taches, UtilisateurService utilisateurs,
+    public TacheService(TacheRepository taches, UtilisateurService utilisateurs, Clock clock,
                         @Value("${kanban.wip.limite-par-personne}") int limiteEnCours) {
         this.taches = taches;
         this.utilisateurs = utilisateurs;
+        this.clock = clock;
         this.limiteEnCours = limiteEnCours;
     }
 
@@ -111,7 +114,7 @@ public class TacheService {
     }
 
     public Statistiques statistiques() {
-        return new Statistiques(taches.findAll());
+        return new Statistiques(taches.findAll(), LocalDate.now(clock));
     }
 
     public List<Tache> assigneesA(Long utilisateurId){

@@ -144,4 +144,26 @@ TACHE_ETIQUETTES                COMMENTAIRE
 - Pagination combinable avec les différentes stratégies de tri.
 - Démonstration des quatre tris et du parcours de toutes les pages dans `DemoKanban`.
 
-**Choix de conception :** le pattern Strategy permet de choisir ou d'ajouter une stratégie de tri sans modifier la logique de `TacheService`. L'annotation Hibernate `@Formula permet de reproduire l'ordre naturel des priorités directement en base, tout en restant compatible avec Sort et Pageable, sans ajouter de colonne physique.
+**Choix de conception :** le pattern Strategy permet de choisir ou d'ajouter une stratégie de tri sans modifier la logique de `TacheService`. L'annotation Hibernate `@Formula` permet de reproduire l'ordre naturel des priorités directement en base, tout en restant compatible avec Sort et Pageable, sans ajouter de colonne physique.
+
+### US-13 — Tests automatiques des repositories
+
+- Mise en place de tests d'intégration avec JUnit 5, AssertJ et `@DataJpaTest`.
+- Utilisation d'une base H2 en mémoire pour isoler les tests de la base de données de l'application.
+- Couverture des quatre repositories :
+  - `TacheRepositoryTest` : requêtes dérivées, recherche multicritère JPQL, statistiques, tri et pagination.
+  - `UtilisateurRepositoryTest` : recherche et existence par email, sans distinction de casse.
+  - `ProjetRepositoryTest` : recherche et existence par nom, sans distinction de casse.
+  - `CommentaireRepositoryTest` : recherche par tâche, tri chronologique et comptage des commentaires.
+- Utilisation de `@BeforeEach` pour préparer les données de test.
+- Annulation automatique des transactions après chaque test.
+
+**Choix de conception :** injection de `java.time.Clock` dans les services `CommentaireService`, `TacheService` et `StatistiquesService` afin de maîtriser la dépendance au temps et de faciliter les tests déterministes. Les entités et les classes métier reçoivent directement les dates nécessaires à leurs traitements.
+
+**Exécution des tests :**
+
+```bash
+mvn clean test
+```
+
+La suite comprend 30 tests d'intégration répartis dans les quatre classes de test.

@@ -139,10 +139,6 @@ public class Tache implements Comparable<Tache> {
         etiquettes.add(etiquette.trim().toLowerCase());
     }
 
-    public boolean estEnRetard() {
-        return estEnRetard(LocalDate.now());
-    }
-
     public boolean estEnRetard(LocalDate aujourdhui) {
         return echeance != null
                 && echeance.isBefore(aujourdhui)

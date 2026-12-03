@@ -25,11 +25,7 @@ public class Statistiques {
     private final List<Tache> taches;
     private final LocalDate aujourdhui;
 
-    public Statistiques(Collection<Tache> taches) {
-        this(taches, LocalDate.now());
-    }
-
-    /** Constructeur qui fixe la date du jour (utile pour les tests). */
+    /** La date du jour est fournie par l'appelant (TacheService, via la Clock injectée). */
     public Statistiques(Collection<Tache> taches, LocalDate aujourdhui) {
         this.taches = List.copyOf(taches);
         this.aujourdhui = aujourdhui;
