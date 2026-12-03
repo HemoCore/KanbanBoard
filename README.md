@@ -224,3 +224,34 @@ Après la démonstration, un menu (`config/MenuConsole`) permet de piloter le Ka
 - Le menu ne contient aucune règle métier : il lit la saisie et appelle `TacheService`.
 - `@Order` fait passer la démonstration (`DemoKanban`, ordre 1) avant le menu (ordre 2).
 - Le menu est activé par `kanban.menu.actif=true` dans `application.properties`. Avec `false`, seule la démonstration s'exécute.
+
+### US-12 — Base PostgreSQL avec Docker
+
+H2 reste la base **par défaut** : `mvn spring-boot:run` fonctionne sans Docker. PostgreSQL s'active avec le profil Spring `postgres`.
+
+| Fichier | Rôle |
+|---|---|
+| `docker-compose.yml` | Conteneur `kanban-postgres` (image `postgres:16`, base/utilisateur/mot de passe `kanban`), données gardées dans le volume `kanban-pgdata` |
+| `application-postgres.properties` | Complète `application.properties` : URL `jdbc:postgresql://localhost:5434/kanban`, console H2 désactivée |
+| `pom.xml` | Pilote JDBC `org.postgresql:postgresql` (scope `runtime`) |
+
+**Lancer :**
+
+```bash
+docker compose up -d                                        # démarre PostgreSQL
+mvn spring-boot:run "-Dspring-boot.run.profiles=postgres"   # ou : java -jar target/kanban-board-1.0.0.jar --spring.profiles.active=postgres
+```
+
+**Voir les tables :**
+
+```bash
+docker exec -it kanban-postgres psql -U kanban -d kanban -c "\dt"
+```
+
+**Arrêter :** `docker compose down` (les données sont conservées) ; `docker compose down -v` supprime aussi le volume et remet la base à zéro.
+
+**Choix de conception :**
+- Le port **5434** est utilisé sur la machine pour ne pas entrer en conflit avec un PostgreSQL déjà installé sur 5432.
+- Le code n'a pas changé : JPQL, requêtes dérivées, `@Formula` et `@EntityGraph` fonctionnent sur les deux bases. Hibernate choisit le dialecte selon l'URL, et `ddl-auto=update` crée les tables PostgreSQL au premier lancement.
+- La démonstration produit exactement la même sortie sur H2 et sur PostgreSQL (tris, pagination et recherches compris).
+- Les tests `@DataJpaTest` (US-13) restent sur H2 en mémoire.
