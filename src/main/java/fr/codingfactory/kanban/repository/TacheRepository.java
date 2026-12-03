@@ -13,6 +13,7 @@ import org.springframework.data.repository.query.Param;
 public interface TacheRepository extends JpaRepository<Tache, Long> {
     List<Tache> findByStatut(Statut statut);
     List<Tache> findByAssigneId(Long utilisateurId);
+    List<Tache> findByProjetId(Long projetId);
     List<Tache> findByTitreContainingIgnoreCase(String mot);
     long countByStatut(Statut statut);
 
